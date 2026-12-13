@@ -8,82 +8,81 @@ datasource db {
 }
 
 model Produto {
-  id                        Int     @id @default(autoincrement())  
-  descricao                 String  @db.VarChar(50)
-  tipo                      String  @db.VarChar(8)
-  modelagem                 String  @db.VarChar(8)
-  grade                     String  @db.VarChar(3)
-  qtdEstoque                Int? @default(0)
-  barra                     String? @db.VarChar(13)
-  itensVenda                ItensVenda[]
-  itensMovimentacaoEstoque  ItensMovimentacaoEstoque[]
-  itensConsignacao          ItensConsignacao[]
+  id                       Int                        @id @default(autoincrement())
+  descricao                String                     @db.VarChar(50)
+  tipo                     String                     @db.VarChar(8)
+  modelagem                String                     @db.VarChar(8)
+  grade                    String                     @db.VarChar(3)
+  qtdEstoque               Int?                       @default(0)
+  barra                    String?                    @db.VarChar(13)
+  itensVenda               ItensVenda[]
+  itensMovimentacaoEstoque ItensMovimentacaoEstoque[]
+  itensConsignacao         ItensConsignacao[]
 
   @@map("produtos")
 }
 
 model MovimentacaoEstoque {
-  id                        Int @id @default(autoincrement())
-  // 0 - Entrada 
+  id                       Int                        @id @default(autoincrement())
+  // 0 - Entrada
   // 1 - Saida
-  tipo                      String @db.VarChar(1)
-  descricao                 String @db.VarChar(200)
-  data                      DateTime @default(now())
-  itensMovimentacaoEstoque  ItensMovimentacaoEstoque[]  
+  tipo                     String                     @db.VarChar(1)
+  descricao                String                     @db.VarChar(200)
+  data                     DateTime                   @default(now())
+  itensMovimentacaoEstoque ItensMovimentacaoEstoque[]
 
   @@map("movimentacaoEstoque")
 }
 
 model ItensMovimentacaoEstoque {
-  id                    Int @id @default(autoincrement())
+  id                    Int                 @id @default(autoincrement())
   idMovimentacaoEstoque Int
   idProduto             Int
   quantidade            Int
-  produto               Produto @relation(fields: [idProduto],  references: [id])
+  produto               Produto             @relation(fields: [idProduto], references: [id])
   movimentacaoEstoque   MovimentacaoEstoque @relation(fields: [idMovimentacaoEstoque], references: [id])
 
   @@map("itensMovimentacaoEstoque")
 }
 
 model Venda {
-  id            Int @id @default(autoincrement())
-  descricao     String @default("Venda") @db.VarChar(200)
-  data          DateTime @default(now())
-  valorVenda    Float
-  itensDaVenda  ItensVenda[]
-  consignacao   Boolean? @default(false)
+  id           Int          @id @default(autoincrement())
+  descricao    String       @default("Venda") @db.VarChar(200)
+  data         DateTime     @default(now())
+  valorVenda   Float
+  itensDaVenda ItensVenda[]
+  consignacao  Boolean?     @default(false)
 
   @@map("venda")
 }
 
 model ItensVenda {
-  id            Int @id @default(autoincrement())
+  id            Int     @id @default(autoincrement())
   idVenda       Int
   idProduto     Int
   quantidade    Int
   valorUnitario Float
   total         Float
   produto       Produto @relation(fields: [idProduto], references: [id])
-  venda         Venda  @relation(fields: [idVenda], references: [id])
+  venda         Venda   @relation(fields: [idVenda], references: [id])
 
   @@map("itensVenda")
 }
 
 model Consignacao {
-  id            Int @id @default(autoincrement())
-  descricao     String @default("Venda") @db.VarChar(200)
-  data          DateTime @default(now())  
-  itensConsignacao  ItensConsignacao[]
+  id               Int                @id @default(autoincrement())
+  descricao        String             @default("Venda") @db.VarChar(200)
+  data             DateTime           @default(now())
+  itensConsignacao ItensConsignacao[]
 
   @@map("consignacao")
 }
 
 model ItensConsignacao {
-  id                  Int @id @default(autoincrement())
-  idConsignacao       Int
-  idProduto           Int
-  quantidade          Int  
-  produto             Produto @relation(fields: [idProduto], references: [id])
-  consignacao         Consignacao  @relation(fields: [idConsignacao], references: [id])
-
+  id            Int         @id @default(autoincrement())
+  idConsignacao Int
+  idProduto     Int
+  quantidade    Int
+  produto       Produto     @relation(fields: [idProduto], references: [id])
+  consignacao   Consignacao @relation(fields: [idConsignacao], references: [id])
 }
